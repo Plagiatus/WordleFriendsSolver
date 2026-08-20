@@ -27,10 +27,11 @@ var __importStar = (this && this.__importStar) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const fs = __importStar(require("fs"));
+const utils_1 = require("./utils");
 const solutions = JSON.parse(fs.readFileSync("./combinations.json", { encoding: "utf8" }));
 const inputs = process.argv.slice(2);
 let options = findPossibleWordsOtherPeople(inputs.slice(3));
-let finalOptions = normalWordleSolver(options, inputs[0].split(""), inputs[1].split(""), inputs[2].split(""));
+let finalOptions = (0, utils_1.filterWords)(options, { correct: inputs[0].split(""), valid: inputs[1].split("."), incorrect: inputs[2] });
 console.log(finalOptions);
 function findPossibleWordsOtherPeople(inputs) {
     let possibleSolutions = [];
@@ -41,11 +42,12 @@ function findPossibleWordsOtherPeople(inputs) {
                 amount = parseInt(input.substring(5));
                 input = input.substring(0, 5);
             }
-            if (!solution.connections[input]) {
+            let base36 = (0, utils_1.base3To36)((0, utils_1.lettersToNumeric)(input));
+            if (!solution.connections[base36]) {
                 // not in list
                 continue solution;
             }
-            if (solution.connections[input] < amount) {
+            if (solution.connections[base36] < amount) {
                 // not the correct amount in list
                 continue solution;
             }
@@ -53,29 +55,4 @@ function findPossibleWordsOtherPeople(inputs) {
         possibleSolutions.push(solution.word);
     }
     return possibleSolutions;
-}
-function normalWordleSolver(words, known, valid, invalid) {
-    return words.filter((word) => {
-        // knowns
-        for (let i = 0; i < known.length; i++) {
-            let char = known[i];
-            if (char == "-")
-                continue;
-            if (char != word[i])
-                return false;
-        }
-        // valids
-        for (let val of valid) {
-            if (val == "-")
-                continue;
-            if (!word.includes(val))
-                return false;
-        }
-        // invalids
-        for (let inv of invalid) {
-            if (word.includes(inv))
-                return false;
-        }
-        return true;
-    });
 }
